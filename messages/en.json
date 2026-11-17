@@ -3,7 +3,7 @@
     "companyOverview": "Company Overview",
     "aiTransformation": "AI Transformation",
     "aboutAiTransformation": "What is AI Transformation",
-    "cosbeAiTransformation": "CosBe's AI transformation",
+    "cosbeAiTransformation": "CosBE's AI transformation",
     "fastAiLab": "Fast AI Lab",
     "aiPartnerRecruitment": "AI Partner Recruitment",
     "usefulInfo": "Useful Information",
@@ -105,8 +105,8 @@
   },
   "company": {
     "title": "Company Overview",
-    "subtitle": "About CosBe",
-    "description": "CosBe is a leading AI transformation partner helping businesses leverage artificial intelligence to solve real-world challenges.",
+    "subtitle": "About CosBE",
+    "description": "CosBE is a leading AI transformation partner helping businesses leverage artificial intelligence to solve real-world challenges.",
     "mission": {
       "title": "Our Mission",
       "content": "To empower organizations with AI solutions that drive innovation and create sustainable value."
@@ -403,7 +403,7 @@
       }
     },
     "transition": {
-      "cosbeName": "CosBe",
+      "cosbeName": "CosBE",
       "text": " will help you solve these problems."
     },
     "features": {
@@ -606,7 +606,7 @@
       "manager": "Project Manager"
     },
     "benefits": {
-      "title": "Why Join CosBe",
+      "title": "Why Join CosBE",
       "growth": "Professional Growth",
       "projects": "Cutting-edge Projects",
       "culture": "Innovative Culture",

@@ -3,7 +3,7 @@
     "companyOverview": "会社概要",
     "aiTransformation": "AIトランスフォーメーション",
     "aboutAiTransformation": "AIトランスフォーメーションとは",
-    "cosbeAiTransformation": "CosBeのAIトランスフォーメーション",
+    "cosbeAiTransformation": "CosBEのAIトランスフォーメーション",
     "fastAiLab": "速AIラボ",
     "aiPartnerRecruitment": "AIパートナー募集",
     "usefulInfo": "お役立ち情報",
@@ -104,8 +104,8 @@
   },
   "company": {
     "title": "会社概要",
-    "subtitle": "CosBeについて",
-    "description": "CosBeは、企業がAI技術を活用して実際のビジネス課題を解決するための主要なAIトランスフォーメーションパートナーです。",
+    "subtitle": "CosBEについて",
+    "description": "CosBEは、企業がAI技術を活用して実際のビジネス課題を解決するための主要なAIトランスフォーメーションパートナーです。",
     "mission": {
       "title": "私たちの使命",
       "content": "イノベーションを推進し、持続可能な価値を創造するAIソリューションで組織をエンパワーすること。"
@@ -402,7 +402,7 @@
       }
     },
     "transition": {
-      "cosbeName": "CosBe",
+      "cosbeName": "CosBE",
       "text": "はそんなあなたの課題を一緒に解決していきます"
     },
     "features": {
@@ -605,7 +605,7 @@
       "manager": "プロジェクトマネージャー"
     },
     "benefits": {
-      "title": "CosBeに参加する理由",
+      "title": "CosBEに参加する理由",
       "growth": "専門的成長",
       "projects": "最先端プロジェクト",
       "culture": "革新的な文化",
