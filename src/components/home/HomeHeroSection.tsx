@@ -28,6 +28,7 @@ function HeroArrowLink({
 
 export default async function HomeHeroSection() {
   const t = await getTranslations('homePage.hero');
+  const tRoot = await getTranslations();
 
   return (
     <section className="relative overflow-x-clip">
@@ -41,7 +42,7 @@ export default async function HomeHeroSection() {
             })}
           </h1>
           <p className="mt-4 text-sm font-medium leading-7 text-textDark sm:text-base lg:mt-5">
-            {t('subtitle')}
+            {tRoot('oneLiner')}
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-x-10 gap-y-4 lg:mt-12">
             <HeroArrowLink href="/contact">{t('consult')}</HeroArrowLink>

@@ -22,6 +22,7 @@ const DOTS = [
 
 export default async function AxHeroSection() {
   const t = await getTranslations('axPage.hero');
+  const tRoot = await getTranslations();
 
   return (
     <section className="relative overflow-x-clip px-4 py-24 text-center sm:px-6 lg:h-[738px] lg:py-0 lg:pt-[193px]">
@@ -49,6 +50,9 @@ export default async function AxHeroSection() {
         </h1>
         <p className="mt-10 whitespace-pre-line text-base font-medium leading-[30px] text-black sm:text-xl lg:mt-[67px]">
           {t('subtitle')}
+        </p>
+        <p className="mx-auto mt-6 max-w-[720px] text-sm font-medium leading-7 text-textSecondary sm:text-base">
+          {tRoot('oneLiner')}
         </p>
       </div>
     </section>
