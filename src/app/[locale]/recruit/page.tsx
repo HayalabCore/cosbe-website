@@ -12,13 +12,15 @@ export async function generateMetadata({
 }: PageProps): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: 'recruitPage' });
+  const description =
+    locale === 'ja' ? t('meta.description') : t('heroSubtitle');
 
   return {
     title: t('heroTitle'),
-    description: t('heroSubtitle'),
+    description,
     openGraph: {
       title: t('heroTitle'),
-      description: t('heroSubtitle'),
+      description,
       locale: locale === 'ja' ? 'ja_JP' : 'en_US',
     },
   };

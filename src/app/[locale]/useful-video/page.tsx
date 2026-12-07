@@ -1,4 +1,6 @@
 import { getTranslations } from 'next-intl/server';
+import type { Metadata } from 'next';
+import { jaPageMetadata } from '@/lib/ja-page-metadata';
 import { Link } from '@/i18n/routing';
 import { Breadcrumb, PageHero, PAGE_HERO_PRESETS } from '@/components';
 import ArticleGrid from '@/components/article/ArticleGrid';
@@ -6,6 +8,13 @@ import ArticleGrid from '@/components/article/ArticleGrid';
 interface Props {
   params: Promise<{ locale: string }>;
   searchParams: Promise<{ page?: string }>;
+}
+
+export async function generateMetadata({
+  params,
+}: Pick<Props, 'params'>): Promise<Metadata> {
+  const { locale } = await params;
+  return jaPageMetadata(locale, 'usefulVideoPage');
 }
 
 export default async function UsefulVideoPage({ params, searchParams }: Props) {

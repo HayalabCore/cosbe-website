@@ -902,6 +902,9 @@
     "mainChallenges": "主な課題"
   },
   "caseStudiesPage": {
+    "meta": {
+      "description": "CosBEの導入事例です。中小企業でのAI活用と、AX（AIトランスフォーメーション）の取り組みを紹介します。"
+    },
     "heroTitle": "導入事例",
     "heroSubtitle": "Case Studies",
     "title": "導入事例",
@@ -928,6 +931,9 @@
     }
   },
   "recruitPage": {
+    "meta": {
+      "description": "CosBEのパートナー募集ページです。業種を問わず、CosBEとともに中小企業のAX（AIトランスフォーメーション）に取り組むパートナー企業を募集しています。"
+    },
     "heroTitle": "パートナー募集",
     "heroSubtitle": "Recruitment",
     "title": "ビジネスパートナー募集",
@@ -1017,6 +1023,10 @@
     }
   },
   "usefulVideoPage": {
+    "meta": {
+      "title": "動画解説記事｜経営者のためのAX（AIトランスフォーメーション）",
+      "description": "CosBEの動画をもとに、中小企業のAX（AIトランスフォーメーション）の進め方を記事で解説します。"
+    },
     "heroTitle": "お役立ち動画",
     "heroSubtitle": "AIトランスフォーメーションで中小企業の経営課題を解決｜CosBE Inc.",
     "breadcrumb": {
@@ -1074,6 +1084,10 @@
     }
   },
   "noticePage": {
+    "meta": {
+      "title": "お知らせ",
+      "description": "CosBEのプレスリリース、セミナー・講演、メディア掲載などのお知らせです。"
+    },
     "heroTitle": "お知らせ",
     "heroSubtitle": "News",
     "breadcrumb": {
@@ -1148,6 +1162,10 @@
     "cookieSettings": "Cookie設定"
   },
   "usefulColumnPage": {
+    "meta": {
+      "title": "お役立ち記事｜中小企業のAX（AIトランスフォーメーション）",
+      "description": "中小企業の経営者がAX（AIトランスフォーメーション）を進めるための考え方と実践を、CosBEが解説します。"
+    },
     "heroTitle": "お役立ち情報",
     "heroSubtitle": "– Useful Information –",
     "breadcrumb": {
