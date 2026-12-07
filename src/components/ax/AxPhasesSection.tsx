@@ -3,6 +3,7 @@ import Image from 'next/image';
 
 export default async function AxPhasesSection() {
   const t = await getTranslations('axPage.phases');
+  const tRoot = await getTranslations();
   const phases = [0, 1, 2, 3].map((i) => ({
     name: t(`items.${i}.name`),
     body: t(`items.${i}.body`),
@@ -18,6 +19,9 @@ export default async function AxPhasesSection() {
           <h2 className="mt-[23px] whitespace-pre-line text-2xl font-medium! leading-[1.5] sm:text-[32px]">
             {t('title')}
           </h2>
+          <p className="mt-6 text-sm leading-7 text-textSecondary sm:text-base">
+            {tRoot('methodEvidence')}
+          </p>
         </div>
 
         <div className="relative mt-[86px]">

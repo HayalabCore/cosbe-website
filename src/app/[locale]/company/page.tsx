@@ -26,6 +26,7 @@ export async function generateMetadata({
 
 export default async function CompanyPage() {
   const t = await getTranslations('companyPage');
+  const tRoot = await getTranslations();
 
   return (
     <div className="min-h-screen bg-white pt-20 pb-16">
@@ -60,8 +61,11 @@ export default async function CompanyPage() {
               <h3 className="text-xl md:text-2xl font-bold text-primaryColor mb-4">
                 {t('about.heading')}
               </h3>
-              <p className="text-base text-textSecondary leading-relaxed mb-6">
+              <p className="text-base text-textSecondary leading-relaxed mb-4">
                 {t('about.message')}
+              </p>
+              <p className="text-sm text-textSecondary leading-relaxed mb-6">
+                {tRoot('methodEvidence')}
               </p>
               <p className="text-sm text-textTertiary font-semibold">
                 {t('about.ceo')}
