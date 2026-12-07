@@ -41,7 +41,10 @@ export default async function HomeHeroSection() {
               ),
             })}
           </h1>
-          <p className="mt-4 text-sm font-medium leading-7 text-textDark sm:text-base lg:mt-5 lg:max-w-[460px]">
+          <p className="mt-4 text-sm font-medium leading-7 text-textDark sm:text-base lg:mt-5">
+            {t('subtitle')}
+          </p>
+          <p className="mt-3 text-sm leading-7 text-textSecondary lg:max-w-[460px]">
             {tRoot('oneLiner')}
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-x-10 gap-y-4 lg:mt-12">
