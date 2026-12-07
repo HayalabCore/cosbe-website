@@ -36,6 +36,10 @@
     "headline": "AIトランスフォーメーションパートナー"
   },
   "homePage": {
+    "meta": {
+      "title": "中小企業のAX（AIトランスフォーメーション）支援",
+      "description": "CosBEは、コンサルティングパートナーとともに、中小企業の経営者が主導するAIトランスフォーメーションを、戦略策定から開発・実装まで支援する会社です。"
+    },
     "hero": {
       "title": "<accent>AI</accent>を入れるだけでなく、\n<accent>経営</accent>を変える。",
       "subtitle": "中小企業のAIトランスフォーメーションならCosBE",
@@ -132,6 +136,9 @@
     }
   },
   "companyPage": {
+    "meta": {
+      "title": "会社概要｜中小企業のAX（AIトランスフォーメーション）支援"
+    },
     "pageTitle": "会社概要",
     "about": {
       "title": "CosBEについて",
@@ -237,8 +244,8 @@
   },
   "aboutAitPage": {
     "meta": {
-      "title": "AIトランスフォーメーションとは",
-      "description": "AIトランスフォーメーションとは、単なるデジタルツールの導入に留まらず、AI技術を前提として会社経営のあり方や事業構造そのものを根本から再構築する変革プロセスです。"
+      "title": "AIトランスフォーメーション（AX）とは",
+      "description": "AIトランスフォーメーション（AX）とは、AIを前提に経営のあり方や事業構造を作り直すことです。中小企業がツールの導入で終わらせないための考え方を、CosBEが解説します。"
     },
     "breadcrumb": {
       "home": "ホーム",
@@ -1459,8 +1466,8 @@
     "revitalize": "株式会社Revitalize"
   },
   "axPage": {
-    "metaTitle": "CosBEのAIトランスフォーメーション",
-    "metaDescription": "独自価値を、AIで強化する。経営の仕組みを、AIで作り直す。CosBE AXメソドロジーに基づき、経営の変革を段階的に実現します。",
+    "metaTitle": "CosBEのAX（AIトランスフォーメーション）支援",
+    "metaDescription": "CosBE AIトランスフォーメーション（AX）メソドロジーにもとづき、戦略策定・パイロット実行・スケール展開・経営モデル変革の4段階で、中小企業の経営者が主導するAIトランスフォーメーションを支援します。",
     "hero": {
       "title": "経営者の志を、\n変革の設計図に翻訳する。",
       "subtitle": "独自価値を、AIで強化する。\n経営の仕組みを、AIで作り直す。"

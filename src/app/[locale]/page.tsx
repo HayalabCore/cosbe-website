@@ -19,10 +19,10 @@ export async function generateMetadata({
   params,
 }: PageProps): Promise<Metadata> {
   const { locale } = await params;
-  const t = await getTranslations({ locale, namespace: 'hero' });
+  const t = await getTranslations({ locale, namespace: 'homePage.meta' });
 
-  const title = `CosBE - ${t('headline')}`;
-  const description = `${t('eyebrow')} — ${t('headline')}`;
+  const title = t('title');
+  const description = t('description');
 
   return {
     title,

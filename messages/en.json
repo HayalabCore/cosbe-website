@@ -37,6 +37,10 @@
     "headline": "AI Transformation Partner"
   },
   "homePage": {
+    "meta": {
+      "title": "CosBE - AI Transformation Partner",
+      "description": "Opening up the future for business leaders — AI Transformation Partner"
+    },
     "hero": {
       "title": "<accent>Don’t just adopt AI.\nTransform the business.</accent>",
       "subtitle": "CosBE: AI transformation for small and mid-sized companies",
@@ -133,6 +137,9 @@
     }
   },
   "companyPage": {
+    "meta": {
+      "title": "Company Overview"
+    },
     "pageTitle": "Company Overview",
     "about": {
       "title": "About CosBE",

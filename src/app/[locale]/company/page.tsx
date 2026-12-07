@@ -14,10 +14,10 @@ export async function generateMetadata({
   const t = await getTranslations({ locale, namespace: 'companyPage' });
 
   return {
-    title: t('pageTitle'),
+    title: t('meta.title'),
     description: t('about.message'),
     openGraph: {
-      title: t('pageTitle'),
+      title: t('meta.title'),
       description: t('about.message'),
       locale: locale === 'ja' ? 'ja_JP' : 'en_US',
     },
