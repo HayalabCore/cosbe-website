@@ -1,6 +1,7 @@
 import { getTranslations } from 'next-intl/server';
 import type { CaseStudyMeta } from '@/types';
 import { hasCaseStudyMeta } from '@/types';
+import { localizeOwnSiteUrl } from '@/lib/localize-own-site-url';
 
 type Props = {
   meta: CaseStudyMeta | undefined;
@@ -36,12 +37,12 @@ export default async function CaseStudyInfoPanel({ meta, locale }: Props) {
             <dt className="text-xs text-slate-500">{t('clientUrl')}</dt>
             <dd>
               <a
-                href={m.clientUrl}
+                href={localizeOwnSiteUrl(m.clientUrl, locale)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-primaryColor hover:underline break-all"
               >
-                {m.clientUrl}
+                {localizeOwnSiteUrl(m.clientUrl, locale)}
               </a>
             </dd>
           </div>
