@@ -18,6 +18,14 @@ export async function jaPageMetadata(
   return {
     title,
     description,
-    openGraph: { title, description, locale: 'ja_JP' },
+    // A page-level openGraph replaces the layout's instead of merging, so
+    // type and siteName are repeated here.
+    openGraph: {
+      title,
+      description,
+      type: 'website',
+      siteName: 'CosBE',
+      locale: 'ja_JP',
+    },
   };
 }
