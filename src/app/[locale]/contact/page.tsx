@@ -18,6 +18,8 @@ export async function generateMetadata({
     openGraph: {
       title: t('title'),
       description: t('description'),
+      type: 'website',
+      siteName: 'CosBE',
       locale: locale === 'ja' ? 'ja_JP' : 'en_US',
     },
   };
