@@ -16,35 +16,22 @@ function model(): string {
   return process.env.OPENAI_MODEL ?? 'gpt-4o-mini';
 }
 
-/** GPT-5 / o-series are "reasoning" models with two API quirks vs. older chat models. */
-function isReasoningModel(): boolean {
-  const m = model().toLowerCase();
-  return (
-    m.startsWith('gpt-5') ||
-    m.startsWith('o1') ||
-    m.startsWith('o2') ||
-    m.startsWith('o3') ||
-    m.startsWith('o4')
-  );
-}
-
-/** Reasoning models use `max_completion_tokens`; older chat models use `max_tokens`. */
-function completionLimitParams(): {
-  max_tokens?: number;
-  max_completion_tokens?: number;
-} {
-  if (isReasoningModel()) {
-    return { max_completion_tokens: 4096 };
-  }
-  return { max_tokens: 4096 };
-}
-
 /**
- * Reasoning models only support the default temperature (1) and return a 400 if
- * any other value is sent, so omit the parameter entirely for them.
+ * `max_completion_tokens` works on every chat model; newer models reject the
+ * older `max_tokens`. Only the GPT-3.5 / GPT-4 families accept a custom
+ * temperature, so it is opt-in: an unknown (newer) model gets the default.
  */
-function temperatureParams(): { temperature?: number } {
-  return isReasoningModel() ? {} : { temperature: 0.3 };
+function modelParams(): {
+  model: string;
+  max_completion_tokens: number;
+  temperature?: number;
+} {
+  const name = model();
+  return {
+    model: name,
+    max_completion_tokens: 4096,
+    ...(/^gpt-(3\.5|4)/i.test(name) ? { temperature: 0.3 } : {}),
+  };
 }
 
 function assertLength(s: string, label: string) {
@@ -63,7 +50,7 @@ export async function translateToEnglish(text: string): Promise<string> {
 
   const openai = getClient();
   const res = await openai.chat.completions.create({
-    model: model(),
+    ...modelParams(),
     messages: [
       {
         role: 'system',
@@ -72,10 +59,10 @@ export async function translateToEnglish(text: string): Promise<string> {
       },
       { role: 'user', content: t },
     ],
-    ...temperatureParams(),
-    ...completionLimitParams(),
   });
   const out = res.choices[0]?.message?.content?.trim() ?? '';
+  // Callers overwrite the stored English with this, so never pass on a blank.
+  if (!out) throw new Error('Empty translation response');
   return out;
 }
 
@@ -89,7 +76,7 @@ export async function translateStringsToEnglish(
 
   const openai = getClient();
   const res = await openai.chat.completions.create({
-    model: model(),
+    ...modelParams(),
     response_format: { type: 'json_object' },
     messages: [
       {
@@ -99,8 +86,6 @@ export async function translateStringsToEnglish(
       },
       { role: 'user', content: payload },
     ],
-    ...temperatureParams(),
-    ...completionLimitParams(),
   });
   const raw = res.choices[0]?.message?.content?.trim() ?? '{}';
   let parsed: { items?: string[] };

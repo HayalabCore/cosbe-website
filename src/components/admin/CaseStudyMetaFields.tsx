@@ -90,6 +90,7 @@ type CardField = (typeof CARD_FIELDS)[number];
 
 function CaseStudyCardFields({ value, onChange }: Props) {
   const t = useTranslations('admin.caseStudyMeta');
+  const te = useTranslations('admin.blockLocale');
   const [tab, setTab] = useState<LocaleEditTab>('original');
   const [generating, setGenerating] = useState(false);
 
@@ -116,7 +117,7 @@ function CaseStudyCardFields({ value, onChange }: Props) {
       setTab('english');
     } catch (e) {
       console.error(e);
-      alert(e instanceof Error ? e.message : 'Translation failed');
+      alert(te('translationFailed'));
     } finally {
       setGenerating(false);
     }

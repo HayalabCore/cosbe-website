@@ -134,6 +134,7 @@
     "importedFrom": "インポート元"
   },
   "blockLocale": {
+    "translationFailed": "翻訳に失敗しました。もう一度お試しください。",
     "original": "日本語",
     "english": "英語",
     "generateEnglish": "英語を生成",

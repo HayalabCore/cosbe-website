@@ -134,6 +134,7 @@
     "importedFrom": "Imported from"
   },
   "blockLocale": {
+    "translationFailed": "Translation failed. Please try again.",
     "original": "Japanese",
     "english": "English",
     "generateEnglish": "Generate English",

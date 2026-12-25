@@ -52,6 +52,7 @@ export default function CalloutBlockEditor({
 }) {
   const t = useTranslations('admin.callout.variants');
   const tc = useTranslations('admin.callout');
+  const te = useTranslations('admin.blockLocale');
   const [tab, setTab] = useLocaleEditTab(localeViewKey, localeViewTab);
   const [generating, setGenerating] = useState(false);
 
@@ -73,7 +74,7 @@ export default function CalloutBlockEditor({
       }
     } catch (e) {
       console.error(e);
-      alert(e instanceof Error ? e.message : 'Translation failed');
+      alert(te('translationFailed'));
     } finally {
       setGenerating(false);
     }

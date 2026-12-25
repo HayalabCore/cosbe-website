@@ -242,6 +242,44 @@ describe('PostEditor', () => {
     );
   });
 
+  it('keeps the existing English title when its translation fails', async () => {
+    const user = userEvent.setup();
+    translateArticleEnAction.mockResolvedValue({
+      titleEn: '',
+      excerptEn: undefined,
+      blocks: [],
+      errors: [{ blockId: '__meta__', message: 'fail-meta' }],
+    });
+    renderAdmin(
+      <PostEditor
+        initialArticle={article({
+          id: 'art-1',
+          title: '日本語タイトル',
+          titleEn: 'English title',
+        })}
+      />
+    );
+    await user.click(translateButtons()[0]);
+    await waitFor(() => expect(window.alert).toHaveBeenCalled());
+    expect(screen.getByDisplayValue('English title')).toBeInTheDocument();
+  });
+
+  it('shows a readable message when the translation request fails', async () => {
+    const user = userEvent.setup();
+    translateArticleEnAction.mockRejectedValue(
+      new Error('Minified React error #441')
+    );
+    renderAdmin(
+      <PostEditor initialArticle={article({ id: 'art-1', title: 'T' })} />
+    );
+    await user.click(translateButtons()[0]);
+    await waitFor(() =>
+      expect(window.alert).toHaveBeenCalledWith(
+        'Translation failed. Please try again.'
+      )
+    );
+  });
+
   it('does not autosave without persistedId', async () => {
     vi.useFakeTimers();
     renderAdmin(<PostEditor />);

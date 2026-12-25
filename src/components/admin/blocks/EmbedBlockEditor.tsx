@@ -34,6 +34,7 @@ export default function EmbedBlockEditor({
   bulkTranslating?: boolean;
 }) {
   const t = useTranslations('admin.embed');
+  const te = useTranslations('admin.blockLocale');
   const [tab, setTab] = useLocaleEditTab(localeViewKey, localeViewTab);
   const [generating, setGenerating] = useState(false);
 
@@ -50,7 +51,7 @@ export default function EmbedBlockEditor({
       }
     } catch (e) {
       console.error(e);
-      alert(e instanceof Error ? e.message : 'Translation failed');
+      alert(te('translationFailed'));
     } finally {
       setGenerating(false);
     }

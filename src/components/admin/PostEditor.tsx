@@ -115,6 +115,7 @@ export default function PostEditor({
   initialArticle?: Article;
 }) {
   const t = useTranslations('admin.editor');
+  const te = useTranslations('admin.blockLocale');
   const { can } = usePermissions();
   const locale = useLocale();
   const { setViewArticleHref } = useAdminViewArticleLink();
@@ -249,7 +250,9 @@ export default function PostEditor({
         blocks,
       });
 
-      if (title.trim()) {
+      // A failed title/excerpt comes back blank: keep the existing English.
+      const metaFailed = result.errors.some((e) => e.blockId === '__meta__');
+      if (title.trim() && !metaFailed) {
         setTitleEn(result.titleEn);
         setExcerptEn(result.excerptEn ?? '');
       }
@@ -263,7 +266,7 @@ export default function PostEditor({
       }
     } catch (e) {
       console.error(e);
-      alert(e instanceof Error ? e.message : 'Translation failed');
+      alert(te('translationFailed'));
     } finally {
       setTranslatingArticle(false);
     }

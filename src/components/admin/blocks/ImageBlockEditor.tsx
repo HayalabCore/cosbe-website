@@ -27,6 +27,7 @@ export default function ImageBlockEditor({
   bulkTranslating?: boolean;
 }) {
   const t = useTranslations('admin.image');
+  const te = useTranslations('admin.blockLocale');
   const [tab, setTab] = useLocaleEditTab(localeViewKey, localeViewTab);
   const [generating, setGenerating] = useState(false);
   const preview = imageSrcOrFallback(block.url, '');
@@ -49,7 +50,7 @@ export default function ImageBlockEditor({
       }
     } catch (e) {
       console.error(e);
-      alert(e instanceof Error ? e.message : 'Translation failed');
+      alert(te('translationFailed'));
     } finally {
       setGenerating(false);
     }

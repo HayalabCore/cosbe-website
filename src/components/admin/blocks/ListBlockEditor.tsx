@@ -47,7 +47,7 @@ export default function ListBlockEditor({
       }
     } catch (e) {
       console.error(e);
-      alert(e instanceof Error ? e.message : 'Translation failed');
+      alert(te('translationFailed'));
     } finally {
       setGenerating(false);
     }

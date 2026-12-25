@@ -35,6 +35,7 @@ export default function ArticleMetaLocaleFields({
 }: Props) {
   const t = useTranslations('admin.editor');
   const tMeta = useTranslations('admin.meta');
+  const te = useTranslations('admin.blockLocale');
   const [tab, setTab] = useLocaleEditTab(localeViewKey, localeViewTab);
   const [generating, setGenerating] = useState(false);
 
@@ -53,7 +54,7 @@ export default function ArticleMetaLocaleFields({
       setTab('english');
     } catch (e) {
       console.error(e);
-      alert(e instanceof Error ? e.message : 'Translation failed');
+      alert(te('translationFailed'));
     } finally {
       setGenerating(false);
     }
