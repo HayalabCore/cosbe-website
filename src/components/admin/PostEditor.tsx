@@ -727,7 +727,7 @@ export default function PostEditor({
       </div>
 
       {/* Body */}
-      {tab === 'preview' ? (
+      {tab === 'preview' && (
         <div className="w-full min-w-0 px-4 md:px-6 py-6">
           <div className="rounded-xl border border-slate-200 bg-white shadow-sm p-6 md:p-8 min-w-0 overflow-x-clip">
             <h1 className="text-3xl font-bold text-slate-900 mb-6 break-words">
@@ -738,56 +738,88 @@ export default function PostEditor({
             ))}
           </div>
         </div>
-      ) : (
-        <div className="flex flex-1 flex-col xl:flex-row xl:items-start min-w-0">
-          {/* Below xl the settings stack under the article instead of beside it. */}
-          {/* Content area: the article on a reading-width sheet whose side
+      )}
+      {/* Hidden, not removed, during a preview: a translation that is still
+          running must find its editor when it arrives. */}
+      <div
+        hidden={tab === 'preview'}
+        className="flex flex-1 flex-col xl:flex-row xl:items-start min-w-0"
+      >
+        {/* Below xl the settings stack under the article instead of beside it. */}
+        {/* Content area: the article on a reading-width sheet whose side
               padding holds the block gutter. */}
-          <div className="flex-1 min-w-0 w-full px-3 md:px-6 py-6 lg:py-8">
-            <div className="mx-auto w-full max-w-[56rem] rounded-2xl border border-slate-200 bg-white px-5 py-8 shadow-sm md:px-10 lg:px-16 lg:py-12">
-              <ArticleMetaLocaleFields
-                title={title}
-                titleEn={titleEn}
-                excerpt={excerpt}
-                localeViewKey={localeViewKey}
-                localeViewTab={articleLocaleViewTab}
-                bulkTranslating={translatingArticle}
-                onTitleChange={(value) => {
-                  isDirtyRef.current = true;
-                  setTitle(value);
-                }}
-                onTitleEnChange={(value) => {
-                  isDirtyRef.current = true;
-                  setTitleEn(value);
-                }}
-                onExcerptEnChange={(value) => {
-                  isDirtyRef.current = true;
-                  setExcerptEn(value);
-                }}
-              />
+        <div className="flex-1 min-w-0 w-full px-3 md:px-6 py-6 lg:py-8">
+          <div className="mx-auto w-full max-w-[56rem] rounded-2xl border border-slate-200 bg-white px-5 py-8 shadow-sm md:px-10 lg:px-16 lg:py-12">
+            <ArticleMetaLocaleFields
+              title={title}
+              titleEn={titleEn}
+              excerpt={excerpt}
+              localeViewKey={localeViewKey}
+              localeViewTab={articleLocaleViewTab}
+              bulkTranslating={translatingArticle}
+              onTitleChange={(value) => {
+                isDirtyRef.current = true;
+                setTitle(value);
+              }}
+              onTitleEnChange={(value) => {
+                isDirtyRef.current = true;
+                setTitleEn(value);
+              }}
+              onExcerptEnChange={(value) => {
+                isDirtyRef.current = true;
+                setExcerptEn(value);
+              }}
+            />
 
-              <p className="-mt-3 mb-6 flex flex-wrap gap-x-4 gap-y-1 text-xs tabular-nums text-slate-400">
-                <span>{t('words', { count: words })}</span>
-                <span>{t('minRead', { count: readingMins })}</span>
-                <span>{t('blocksLabel', { count: blocks.length })}</span>
-              </p>
+            <p className="-mt-3 mb-6 flex flex-wrap gap-x-4 gap-y-1 text-xs tabular-nums text-slate-400">
+              <span>{t('words', { count: words })}</span>
+              <span>{t('minRead', { count: readingMins })}</span>
+              <span>{t('blocksLabel', { count: blocks.length })}</span>
+            </p>
 
-              <BlockEditor
-                blocks={blocks}
-                localeViewKey={localeViewKey}
-                localeViewTab={articleLocaleViewTab}
-                bulkTranslating={translatingArticle}
-                onChange={(next) => {
-                  isDirtyRef.current = true;
-                  setBlocks(next);
-                }}
-                onParagraphBlur={saveAfterBlur}
-              />
-            </div>
+            <BlockEditor
+              blocks={blocks}
+              localeViewKey={localeViewKey}
+              localeViewTab={articleLocaleViewTab}
+              bulkTranslating={translatingArticle}
+              onChange={(next) => {
+                isDirtyRef.current = true;
+                setBlocks(next);
+              }}
+              onParagraphBlur={saveAfterBlur}
+            />
           </div>
+        </div>
 
-          {/* Settings sidebar */}
-          <aside className="hidden xl:block w-72 flex-shrink-0 border-l border-slate-200 bg-white sticky top-14 h-[calc(100vh-56px)] overflow-y-auto">
+        {/* Settings sidebar */}
+        <aside className="hidden xl:block w-72 flex-shrink-0 border-l border-slate-200 bg-white sticky top-14 h-[calc(100vh-56px)] overflow-y-auto">
+          <PostMetaForm
+            title={title}
+            slug={slug}
+            featuredImage={featuredImage}
+            showFeaturedImage={showFeaturedImage}
+            category={category}
+            tags={tags}
+            status={status}
+            publishedAt={publishedAt}
+            authorName={authorName}
+            authorDesignation={authorDesignation}
+            authorAvatarUrl={authorAvatarUrl}
+            seo={seo}
+            caseStudy={caseStudy}
+            sourceUrl={sourceUrl}
+            onChange={applyMeta}
+            onTranslateArticle={() => void handleTranslateArticle()}
+            translatingArticle={translatingArticle}
+            canTranslateArticle={canTranslateArticle}
+            articleLocaleTab={articleLocaleViewTab}
+            onArticleLocaleTabChange={applyArticleLocaleView}
+          />
+        </aside>
+
+        {/* Mobile: settings below blocks */}
+        <div className="xl:hidden w-full px-3 md:px-6 pb-8">
+          <div className="rounded-xl border border-slate-200 bg-white overflow-hidden shadow-sm">
             <PostMetaForm
               title={title}
               slug={slug}
@@ -810,37 +842,9 @@ export default function PostEditor({
               articleLocaleTab={articleLocaleViewTab}
               onArticleLocaleTabChange={applyArticleLocaleView}
             />
-          </aside>
-
-          {/* Mobile: settings below blocks */}
-          <div className="xl:hidden w-full px-3 md:px-6 pb-8">
-            <div className="rounded-xl border border-slate-200 bg-white overflow-hidden shadow-sm">
-              <PostMetaForm
-                title={title}
-                slug={slug}
-                featuredImage={featuredImage}
-                showFeaturedImage={showFeaturedImage}
-                category={category}
-                tags={tags}
-                status={status}
-                publishedAt={publishedAt}
-                authorName={authorName}
-                authorDesignation={authorDesignation}
-                authorAvatarUrl={authorAvatarUrl}
-                seo={seo}
-                caseStudy={caseStudy}
-                sourceUrl={sourceUrl}
-                onChange={applyMeta}
-                onTranslateArticle={() => void handleTranslateArticle()}
-                translatingArticle={translatingArticle}
-                canTranslateArticle={canTranslateArticle}
-                articleLocaleTab={articleLocaleViewTab}
-                onArticleLocaleTabChange={applyArticleLocaleView}
-              />
-            </div>
           </div>
         </div>
-      )}
+      </div>
     </div>
   );
 }
