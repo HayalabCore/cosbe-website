@@ -7,6 +7,7 @@ import {
   createArticleRecord,
   deleteArticleRecord,
   deleteArticlesRecord,
+  logArticleView,
   publishArticlesRecord,
   unpublishArticlesRecord,
   updateArticleRecord,
@@ -69,5 +70,29 @@ describe('articles-repository db', () => {
     expect(
       await prisma.article.findUnique({ where: { id: b } })
     ).not.toBeNull();
+  });
+
+  it('logs a view of a published article without marking it as edited', async () => {
+    const id = await createArticleRecord(
+      createPayload({ slug: `${slugPrefix}view`, status: 'published' })
+    );
+    const before = await prisma.article.findUniqueOrThrow({ where: { id } });
+    await Promise.all([logArticleView(id), logArticleView(id)]);
+    const after = await prisma.article.findUniqueOrThrow({ where: { id } });
+    expect(after.viewCount).toBe(before.viewCount + 2);
+    expect(after.updatedAt).toEqual(before.updatedAt);
+    expect(await prisma.articleView.count({ where: { articleId: id } })).toBe(
+      2
+    );
+  });
+
+  it('does not count views of an unpublished article', async () => {
+    const id = await createArticleRecord(
+      createPayload({ slug: `${slugPrefix}draft-view`, status: 'draft' })
+    );
+    const before = await prisma.article.findUniqueOrThrow({ where: { id } });
+    await logArticleView(id);
+    const after = await prisma.article.findUniqueOrThrow({ where: { id } });
+    expect(after.viewCount).toBe(before.viewCount);
   });
 });

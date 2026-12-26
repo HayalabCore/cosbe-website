@@ -702,11 +702,15 @@ export async function deleteArticlesRecord(ids: string[]): Promise<void> {
 }
 
 export async function logArticleView(id: string): Promise<void> {
-  await prisma.$transaction([
-    prisma.articleView.create({ data: { articleId: id } }),
-    prisma.article.updateMany({
-      where: { id, status: 'published' },
-      data: { viewCount: { increment: 1 } },
-    }),
-  ]);
+  // One statement, so the connection is held for a single round trip. Raw SQL
+  // also leaves `updated_at` alone: a view is not an edit.
+  await prisma.$executeRaw`
+    WITH viewed AS (
+      INSERT INTO article_views (article_id) VALUES (${id}::uuid)
+      RETURNING article_id
+    )
+    UPDATE articles SET view_count = view_count + 1
+    FROM viewed
+    WHERE articles.id = viewed.article_id AND articles.status = 'published'
+  `;
 }

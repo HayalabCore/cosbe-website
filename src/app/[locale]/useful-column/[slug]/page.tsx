@@ -1,15 +1,11 @@
 import { getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { ArticleDetailLayout } from '@/components';
+import ArticleViewLog from '@/components/article/ArticleViewLog';
 import { generateTOC, generateTOCForLocale } from '@/lib/article-utils';
 import { resolveArticleTitle } from '@/lib/article-locale';
 import { buildArticlePageMetadata } from '@/lib/article-page-metadata';
-import { after } from 'next/server';
-import {
-  getArticleBySlug,
-  getRelatedArticles,
-  logArticleView,
-} from '@/lib/articles';
+import { getArticleBySlug, getRelatedArticles } from '@/lib/articles';
 import type { Metadata } from 'next';
 
 interface Props {
@@ -30,9 +26,6 @@ export default async function UsefulColumnArticlePage({ params }: Props) {
   const article = await getArticleBySlug(slug);
   if (!article) notFound();
 
-  // Log the view after the response is sent — decoupled from render time
-  after(() => logArticleView(article.id).catch(() => {}));
-
   const toc =
     locale === 'en'
       ? generateTOCForLocale(article.blocks, locale)
@@ -45,26 +38,29 @@ export default async function UsefulColumnArticlePage({ params }: Props) {
   );
 
   return (
-    <ArticleDetailLayout
-      article={article}
-      toc={toc}
-      locale={locale}
-      homeLabel={t('breadcrumb.home')}
-      breadcrumbItems={[
-        { label: t('breadcrumb.usefulColumn'), href: '/useful-column' },
-        { label: resolveArticleTitle(article, locale) },
-      ]}
-      categoryBadgeLabel={t('category')}
-      tableOfContentsTitle={t('tableOfContents')}
-      writtenByLabel={t('writtenBy')}
-      relatedArticlesTitle={t('relatedArticles')}
-      relatedArticles={relatedArticles}
-      cta={{
-        title: t('cta.title'),
-        description1: t('cta.description1'),
-        description2: t('cta.description2'),
-        button: t('cta.button'),
-      }}
-    />
+    <>
+      <ArticleDetailLayout
+        article={article}
+        toc={toc}
+        locale={locale}
+        homeLabel={t('breadcrumb.home')}
+        breadcrumbItems={[
+          { label: t('breadcrumb.usefulColumn'), href: '/useful-column' },
+          { label: resolveArticleTitle(article, locale) },
+        ]}
+        categoryBadgeLabel={t('category')}
+        tableOfContentsTitle={t('tableOfContents')}
+        writtenByLabel={t('writtenBy')}
+        relatedArticlesTitle={t('relatedArticles')}
+        relatedArticles={relatedArticles}
+        cta={{
+          title: t('cta.title'),
+          description1: t('cta.description1'),
+          description2: t('cta.description2'),
+          button: t('cta.button'),
+        }}
+      />
+      <ArticleViewLog articleId={article.id} />
+    </>
   );
 }

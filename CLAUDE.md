@@ -97,7 +97,7 @@ Admin routes live under `src/app/admin/(protected)/` and require a Supabase sess
 - `tags String[]` — GIN-indexed for fast array containment queries
 - Composite index on `(status, category, publishedAt DESC)`
 
-**`ArticleView`** — append-only view log for analytics. Written on every page visit via `logArticleView(id)` inside `after()` so it doesn't block the page render. Also increments `article.viewCount` in the same transaction.
+**`ArticleView`** — append-only view log for analytics. Written on every page visit by `<ArticleViewLog>` (`src/components/article/ArticleViewLog.tsx`), which streams after the article so it doesn't block the page. Never move it into `after()`: Cloud Run throttles the CPU once the response ends, and database work there times out. Also increments `article.viewCount` in the same statement.
 
 #### Repository functions (`src/lib/articles-repository.ts`)
 
@@ -107,7 +107,7 @@ Admin routes live under `src/app/admin/(protected)/` and require a Supabase sess
 - `getRelatedArticles(articleId, relatedIds)` — single `findMany` + Map re-ordering (no N+1)
 - `getAuthors()` — all authors sorted by name
 - `upsertAuthor(name, designation)` — find-or-create by name+designation
-- `logArticleView(id)` — transaction: insert `ArticleView` + increment `viewCount`
+- `logArticleView(id)` — one SQL statement: insert `ArticleView` + increment `viewCount` (leaves `updatedAt` alone)
 - `archiveArticleRecord(id)` — sets `status = 'archived'` (soft delete)
 - `deleteArticleRecord(id)` — hard delete (only call after archiving)
 
