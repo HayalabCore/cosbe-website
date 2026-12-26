@@ -128,13 +128,15 @@
     "translateArticleTitle": "Translate Entire Page to English",
     "translateArticleHint": "Translates title, excerpt, and all blocks",
     "translateArticleProgress": "Translating…",
-    "translateArticlePartialError": "Some parts failed to translate",
+    "translateArticlePartialError": "Some parts failed to translate. Their English was not changed.",
+    "translateArticleChanged": "Some parts were edited during translation. Their English was not updated.",
     "translateArticleConfirm": "This will replace all existing English text (title, excerpt, and every block). Continue?",
     "articleContentLocale": "Edit in",
     "importedFrom": "Imported from"
   },
   "blockLocale": {
     "translationFailed": "Translation failed. Please try again.",
+    "sourceChanged": "The Japanese was edited during translation, so the English was not updated. Generate it again.",
     "original": "Japanese",
     "english": "English",
     "generateEnglish": "Generate English",

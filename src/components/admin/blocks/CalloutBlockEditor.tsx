@@ -1,11 +1,13 @@
 'use client';
 
-import { useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { translateBlockEnAction } from '@/actions/block-translation';
 import type { CalloutBlock } from '@/types';
 import BlockLocaleTabs from '@/components/admin/BlockLocaleTabs';
 import { useLocaleEditTab } from '@/hooks';
+import {
+  useGenerateEnglish,
+  type OnBlockTranslated,
+} from '@/hooks/use-generate-english';
 
 const VARIANTS: {
   value: CalloutBlock['variant'];
@@ -40,52 +42,32 @@ const INPUT_CLS =
 export default function CalloutBlockEditor({
   block,
   onChange,
+  onTranslated,
   localeViewKey,
   localeViewTab = 'original',
   bulkTranslating = false,
 }: {
   block: CalloutBlock;
   onChange: (b: CalloutBlock) => void;
+  onTranslated: OnBlockTranslated;
   localeViewKey?: number;
   localeViewTab?: 'original' | 'english';
   bulkTranslating?: boolean;
 }) {
   const t = useTranslations('admin.callout.variants');
   const tc = useTranslations('admin.callout');
-  const te = useTranslations('admin.blockLocale');
   const [tab, setTab] = useLocaleEditTab(localeViewKey, localeViewTab);
-  const [generating, setGenerating] = useState(false);
 
-  async function handleGenerate() {
-    setGenerating(true);
-    try {
-      const result = await translateBlockEnAction({
-        type: 'callout',
-        title: block.title,
-        content: block.content,
-      });
-      if (result.type === 'callout') {
-        onChange({
-          ...block,
-          titleEn: result.titleEn,
-          contentEn: result.contentEn,
-        });
-        setTab('english');
-      }
-    } catch (e) {
-      console.error(e);
-      alert(te('translationFailed'));
-    } finally {
-      setGenerating(false);
-    }
-  }
+  const { generating, generate } = useGenerateEnglish(block, onTranslated, () =>
+    setTab('english')
+  );
 
   return (
     <div className="space-y-2.5">
       <BlockLocaleTabs
         tab={tab}
         onTabChange={setTab}
-        onGenerateEnglish={handleGenerate}
+        onGenerateEnglish={() => void generate()}
         generating={generating}
         bulkTranslating={bulkTranslating}
         generateDisabled={!block.content.trim()}

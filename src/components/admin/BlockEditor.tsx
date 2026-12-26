@@ -8,8 +8,10 @@ import {
   useReducer,
   useRef,
   useState,
+  type Dispatch,
   type ReactNode,
   type RefObject,
+  type SetStateAction,
 } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslations } from 'next-intl';
@@ -53,7 +55,11 @@ import {
 } from 'lucide-react';
 import type { ContentBlock } from '@/types';
 import { createEmptyBlock } from '@/lib/article-utils';
-import { hasTranslatablePrimaryContent } from '@/lib/block-translation-utils';
+import {
+  hasTranslatablePrimaryContent,
+  mergeTranslations,
+} from '@/lib/block-translation-utils';
+import type { OnBlockTranslated } from '@/hooks/use-generate-english';
 import {
   BlockToolbarSlot,
   FormatBarContext,
@@ -79,7 +85,8 @@ type BlockType = ContentBlock['type'];
 
 type Props = {
   blocks: ContentBlock[];
-  onChange: (blocks: ContentBlock[]) => void;
+  /** A translation finishes later, so it updates the blocks as they are then. */
+  onChange: Dispatch<SetStateAction<ContentBlock[]>>;
   /** Fired when a TipTap paragraph editor loses focus (e.g. user leaves the field). */
   onParagraphBlur?: () => void;
   localeViewKey?: number;
@@ -508,6 +515,7 @@ function SortableBlockRow({
   menu,
   setMenu,
   updateAt,
+  onTranslated,
   removeAt,
   move,
   insertAt,
@@ -524,6 +532,7 @@ function SortableBlockRow({
   menu: string | null;
   setMenu: (key: string | null) => void;
   updateAt: (index: number, block: ContentBlock) => void;
+  onTranslated: OnBlockTranslated;
   removeAt: (index: number) => void;
   move: (index: number, dir: -1 | 1) => void;
   insertAt: (at: number, type: BlockType) => void;
@@ -559,6 +568,7 @@ function SortableBlockRow({
     Boolean(bulkTranslating) && hasTranslatablePrimaryContent(block);
   const update = (b: ContentBlock) => updateAt(i, b);
   const common = {
+    onTranslated,
     localeViewKey,
     localeViewTab,
     bulkTranslating: blockBulkTranslating,
@@ -794,6 +804,11 @@ export default function BlockEditor({
     onChange(next);
   }
 
+  const applyTranslation: OnBlockTranslated = (source, result) =>
+    onChange((now) =>
+      mergeTranslations(now, [source], [{ blockId: source.id, result }])
+    );
+
   function removeAt(index: number) {
     onChange(blocks.filter((_, i) => i !== index));
   }
@@ -886,6 +901,7 @@ export default function BlockEditor({
                     menu={menu}
                     setMenu={setMenu}
                     updateAt={updateAt}
+                    onTranslated={applyTranslation}
                     removeAt={removeAt}
                     move={move}
                     insertAt={insertAt}

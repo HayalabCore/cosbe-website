@@ -255,6 +255,9 @@ export async function translateKeyToEnglish(input: {
     if (!jaRow) {
       throw new Error('No Japanese source row for this key');
     }
+    if (!jaRow.value.trim()) {
+      throw new Error('No Japanese text to translate');
+    }
 
     const en = await translateToEnglish(jaRow.value);
     const save = await saveTranslation({
@@ -267,6 +270,7 @@ export async function translateKeyToEnglish(input: {
     }
     return { ok: true, en };
   } catch (e) {
+    console.error(`Translation failed for key ${input.keyPath}`, e);
     const message = e instanceof Error ? e.message : 'Translation failed';
     return { ok: false, error: message };
   }

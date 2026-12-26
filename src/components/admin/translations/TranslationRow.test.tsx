@@ -46,6 +46,27 @@ describe('TranslationRow', () => {
     );
   });
 
+  it.each([
+    ['returned', () => Promise.resolve({ ok: false, error: '400 raw error' })],
+    ['thrown', () => Promise.reject(new Error('Minified React error #441'))],
+  ])(
+    'shows a readable message for a %s translation failure',
+    async (_, fail) => {
+      const user = userEvent.setup();
+      const alert = vi.spyOn(window, 'alert').mockImplementation(() => {});
+      vi.spyOn(console, 'error').mockImplementation(() => {});
+      translateKeyToEnglish.mockImplementation(fail);
+      renderAdmin(<TranslationRow row={row} />);
+      await user.click(screen.getByRole('button', { name: /Translate JA/ }));
+      await waitFor(() =>
+        expect(alert).toHaveBeenCalledWith(
+          'Translation failed. Please try again.'
+        )
+      );
+      expect(screen.getAllByRole('textbox')[1]).toHaveValue('Home');
+    }
+  );
+
   it('loads history when the history button is clicked', async () => {
     const user = userEvent.setup();
     renderAdmin(<TranslationRow row={row} />);

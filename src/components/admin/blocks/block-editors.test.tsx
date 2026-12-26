@@ -49,7 +49,13 @@ describe('block editors', () => {
       level: 2,
       content: '',
     };
-    renderAdmin(<HeadingBlockEditor block={block} onChange={onChange} />);
+    renderAdmin(
+      <HeadingBlockEditor
+        onTranslated={vi.fn()}
+        block={block}
+        onChange={onChange}
+      />
+    );
     await user.type(screen.getByPlaceholderText('Heading text…'), 'Hi');
     expect(onChange).toHaveBeenCalled();
   });
@@ -57,6 +63,7 @@ describe('block editors', () => {
   it('paragraph mounts locale tabs (TipTap is not driven in jsdom)', () => {
     renderAdmin(
       <ParagraphBlockEditor
+        onTranslated={vi.fn()}
         block={{ id: 'p1', type: 'paragraph', content: '<p>Hi</p>' }}
         onChange={vi.fn()}
       />
@@ -76,7 +83,13 @@ describe('block editors', () => {
       listType: 'bullet',
       items: [''],
     };
-    renderAdmin(<ListBlockEditor block={block} onChange={onChange} />);
+    renderAdmin(
+      <ListBlockEditor
+        onTranslated={vi.fn()}
+        block={block}
+        onChange={onChange}
+      />
+    );
     await user.type(screen.getByPlaceholderText('Item 1'), 'one');
     expect(onChange).toHaveBeenCalled();
   });
@@ -85,7 +98,13 @@ describe('block editors', () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
     const block: QuoteBlock = { id: 'q1', type: 'quote', content: '' };
-    renderAdmin(<QuoteBlockEditor block={block} onChange={onChange} />);
+    renderAdmin(
+      <QuoteBlockEditor
+        onTranslated={vi.fn()}
+        block={block}
+        onChange={onChange}
+      />
+    );
     await user.type(screen.getByPlaceholderText('Quote text…'), 'said');
     expect(onChange).toHaveBeenCalled();
   });
@@ -93,6 +112,7 @@ describe('block editors', () => {
   it('quote follows the parent locale view when the view key is set', () => {
     renderAdmin(
       <QuoteBlockEditor
+        onTranslated={vi.fn()}
         block={{ id: 'q1', type: 'quote', content: 'hi' }}
         onChange={vi.fn()}
         localeViewKey={1}
@@ -113,7 +133,13 @@ describe('block editors', () => {
       variant: 'info',
       content: '',
     };
-    renderAdmin(<CalloutBlockEditor block={block} onChange={onChange} />);
+    renderAdmin(
+      <CalloutBlockEditor
+        onTranslated={vi.fn()}
+        block={block}
+        onChange={onChange}
+      />
+    );
     await user.type(screen.getByPlaceholderText('Callout content…'), 'note');
     expect(onChange).toHaveBeenCalled();
   });
@@ -127,7 +153,13 @@ describe('block editors', () => {
       url: '',
       alt: '',
     };
-    renderAdmin(<ImageBlockEditor block={block} onChange={onChange} />);
+    renderAdmin(
+      <ImageBlockEditor
+        onTranslated={vi.fn()}
+        block={block}
+        onChange={onChange}
+      />
+    );
     await user.type(
       screen.getByPlaceholderText('Or paste image URL'),
       'https://cdn.example/a.png'
@@ -165,7 +197,13 @@ describe('block editors', () => {
       embedType: 'youtube',
       url: '',
     };
-    renderAdmin(<EmbedBlockEditor block={block} onChange={onChange} />);
+    renderAdmin(
+      <EmbedBlockEditor
+        onTranslated={vi.fn()}
+        block={block}
+        onChange={onChange}
+      />
+    );
     await user.type(
       screen.getByPlaceholderText('Paste URL…'),
       'https://youtu.be/x'
@@ -182,7 +220,13 @@ describe('block editors', () => {
       headers: ['A'],
       rows: [['']],
     };
-    renderAdmin(<TableBlockEditor block={block} onChange={onChange} />);
+    renderAdmin(
+      <TableBlockEditor
+        onTranslated={vi.fn()}
+        block={block}
+        onChange={onChange}
+      />
+    );
     const title = screen.getByPlaceholderText('Table title (optional)');
     await user.type(title, 'Grid');
     expect(onChange).toHaveBeenCalled();

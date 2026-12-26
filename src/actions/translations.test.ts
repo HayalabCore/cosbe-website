@@ -128,17 +128,35 @@ describe('translation actions', () => {
     });
   });
 
+  it('translateKeyToEnglish keeps the English when the Japanese is blank', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    vi.mocked(prisma.translation.update).mockClear();
+    vi.mocked(prisma.translation.findUnique).mockResolvedValue({
+      value: ' ',
+    } as never);
+    translateToEnglish.mockResolvedValue('');
+    await expect(
+      translateKeyToEnglish({ keyPath: 'nav.home' })
+    ).resolves.toMatchObject({ ok: false });
+    expect(prisma.translation.update).not.toHaveBeenCalled();
+    log.mockRestore();
+  });
+
   it('translateKeyToEnglish returns the OpenAI error', async () => {
     vi.mocked(prisma.translation.findUnique).mockResolvedValue({
       value: 'こんにちは',
     } as never);
-    translateToEnglish.mockRejectedValue(new Error('quota'));
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const reason = new Error('quota');
+    translateToEnglish.mockRejectedValue(reason);
     await expect(
       translateKeyToEnglish({ keyPath: 'nav.home' })
     ).resolves.toEqual({
       ok: false,
       error: 'quota',
     });
+    expect(log).toHaveBeenCalledWith(expect.any(String), reason);
+    log.mockRestore();
   });
 
   it('restoreTranslation returns not-found for missing history', async () => {

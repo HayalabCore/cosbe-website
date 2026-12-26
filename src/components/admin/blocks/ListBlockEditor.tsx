@@ -1,11 +1,13 @@
 'use client';
 
-import { useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { translateBlockEnAction } from '@/actions/block-translation';
 import type { ListBlock } from '@/types';
 import BlockLocaleTabs from '@/components/admin/BlockLocaleTabs';
 import { useLocaleEditTab } from '@/hooks';
+import {
+  useGenerateEnglish,
+  type OnBlockTranslated,
+} from '@/hooks/use-generate-english';
 
 const INPUT_CLS =
   'flex-1 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 focus:border-primaryColor focus:bg-white focus:outline-none focus:ring-2 focus:ring-primaryColor/15 transition-all';
@@ -17,12 +19,14 @@ function resizeItemsEn(items: string[], prev?: string[]): string[] {
 export default function ListBlockEditor({
   block,
   onChange,
+  onTranslated,
   localeViewKey,
   localeViewTab = 'original',
   bulkTranslating = false,
 }: {
   block: ListBlock;
   onChange: (b: ListBlock) => void;
+  onTranslated: OnBlockTranslated;
   localeViewKey?: number;
   localeViewTab?: 'original' | 'english';
   bulkTranslating?: boolean;
@@ -30,28 +34,12 @@ export default function ListBlockEditor({
   const t = useTranslations('admin.list');
   const te = useTranslations('admin.blockLocale');
   const [tab, setTab] = useLocaleEditTab(localeViewKey, localeViewTab);
-  const [generating, setGenerating] = useState(false);
 
   const itemsEn = resizeItemsEn(block.items, block.itemsEn);
 
-  async function handleGenerate() {
-    setGenerating(true);
-    try {
-      const result = await translateBlockEnAction({
-        type: 'list',
-        items: block.items,
-      });
-      if (result.type === 'list') {
-        onChange({ ...block, itemsEn: result.itemsEn });
-        setTab('english');
-      }
-    } catch (e) {
-      console.error(e);
-      alert(te('translationFailed'));
-    } finally {
-      setGenerating(false);
-    }
-  }
+  const { generating, generate } = useGenerateEnglish(block, onTranslated, () =>
+    setTab('english')
+  );
 
   const hasPrimary = block.items.some((s) => s.trim().length > 0);
 
@@ -60,7 +48,7 @@ export default function ListBlockEditor({
       <BlockLocaleTabs
         tab={tab}
         onTabChange={setTab}
-        onGenerateEnglish={handleGenerate}
+        onGenerateEnglish={() => void generate()}
         generating={generating}
         bulkTranslating={bulkTranslating}
         generateDisabled={!hasPrimary}

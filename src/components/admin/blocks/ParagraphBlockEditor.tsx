@@ -13,6 +13,10 @@ import type { Editor } from '@tiptap/core';
 import { useTranslations } from 'next-intl';
 import { useLocaleEditTab } from '@/hooks';
 import {
+  useGenerateEnglish,
+  type OnBlockTranslated,
+} from '@/hooks/use-generate-english';
+import {
   Bold,
   Italic,
   Underline as UnderlineIcon,
@@ -31,11 +35,7 @@ import {
   RemoveFormatting,
 } from 'lucide-react';
 import type { ParagraphBlock } from '@/types';
-import {
-  paragraphContentToHtml,
-  stripHtmlForMetrics,
-} from '@/lib/sanitize-article-html';
-import { translateBlockEnAction } from '@/actions/block-translation';
+import { stripHtmlForMetrics } from '@/lib/sanitize-article-html';
 import BlockLocaleTabs from '@/components/admin/BlockLocaleTabs';
 import {
   createParagraphExtensions,
@@ -494,6 +494,7 @@ function RichParagraphPane({
 export default function ParagraphBlockEditor({
   block,
   onChange,
+  onTranslated,
   onBlur,
   localeViewKey,
   localeViewTab = 'original',
@@ -501,6 +502,7 @@ export default function ParagraphBlockEditor({
 }: {
   block: ParagraphBlock;
   onChange: (b: ParagraphBlock) => void;
+  onTranslated: OnBlockTranslated;
   onBlur?: () => void;
   localeViewKey?: number;
   localeViewTab?: 'original' | 'english';
@@ -512,33 +514,20 @@ export default function ParagraphBlockEditor({
     localeViewKey,
     localeViewTab
   );
-  const [generating, setGenerating] = useState(false);
   const [englishEditorTick, setEnglishEditorTick] = useState(0);
   const viewKey = localeViewKey ?? 0;
   if (viewKey > 0 && viewKey !== appliedKey && localeViewTab === 'english') {
     setEnglishEditorTick((x) => x + 1);
   }
 
-  async function handleGenerate() {
-    setGenerating(true);
-    try {
-      const result = await translateBlockEnAction({
-        type: 'paragraph',
-        contentHtml: block.content,
-      });
-      if (result.type === 'paragraph') {
-        const contentEn = paragraphContentToHtml(result.contentEn);
-        onChange({ ...block, contentEn });
-        setEnglishEditorTick((x) => x + 1);
-        setTab('english');
-      }
-    } catch (e) {
-      console.error(e);
-      alert(te('translationFailed'));
-    } finally {
-      setGenerating(false);
+  const { generating, generate } = useGenerateEnglish(
+    block,
+    onTranslated,
+    () => {
+      setEnglishEditorTick((x) => x + 1);
+      setTab('english');
     }
-  }
+  );
 
   const hasPrimary = Boolean(stripHtmlForMetrics(block.content).trim());
 
@@ -561,7 +550,7 @@ export default function ParagraphBlockEditor({
       <BlockLocaleTabs
         tab={tab}
         onTabChange={setTab}
-        onGenerateEnglish={handleGenerate}
+        onGenerateEnglish={() => void generate()}
         generating={generating}
         bulkTranslating={bulkTranslating}
         generateDisabled={!hasPrimary}

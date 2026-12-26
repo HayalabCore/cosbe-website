@@ -1,7 +1,13 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
@@ -24,7 +30,13 @@ import {
 } from '@/lib/sanitize-article-html';
 import { createArticleAction, updateArticleAction } from '@/actions/articles';
 import { translateArticleEnAction } from '@/actions/block-translation';
-import { articleHasTranslatableContent } from '@/lib/block-translation-utils';
+import {
+  articleHasTranslatableContent,
+  blockSnippet,
+  hasSameSource,
+  mergeTranslations,
+  snippet,
+} from '@/lib/block-translation-utils';
 import type {
   Article,
   ArticleSEO,
@@ -109,6 +121,13 @@ function SaveIndicator({ saving, label }: { saving: boolean; label: string }) {
   );
 }
 
+/** Up to five lines, so the alert keeps its button on screen. */
+function listParts(parts: string[]): string {
+  const lines = parts.slice(0, 5).map((p) => `・${p}`);
+  if (parts.length > 5) lines.push(`… (+${parts.length - 5})`);
+  return lines.join('\n');
+}
+
 export default function PostEditor({
   initialArticle,
 }: {
@@ -190,6 +209,11 @@ export default function PostEditor({
   >('original');
   const [localeViewKey, setLocaleViewKey] = useState(0);
   const [translatingArticle, setTranslatingArticle] = useState(false);
+  /** The Japanese as it is now, for a translation that finishes later. */
+  const latestSourceRef = useRef({ title, excerpt, blocks });
+  useLayoutEffect(() => {
+    latestSourceRef.current = { title, excerpt, blocks };
+  }, [title, excerpt, blocks]);
 
   const applyArticleLocaleView = useCallback((tab: 'original' | 'english') => {
     setArticleLocaleViewTab(tab);
@@ -250,20 +274,49 @@ export default function PostEditor({
         blocks,
       });
 
-      // A failed title/excerpt comes back blank: keep the existing English.
-      const metaFailed = result.errors.some((e) => e.blockId === '__meta__');
-      if (title.trim() && !metaFailed) {
-        setTitleEn(result.titleEn);
-        setExcerptEn(result.excerptEn ?? '');
+      const metaOk =
+        Boolean(title.trim()) &&
+        !result.errors.some((e) => e.blockId === '__meta__');
+      if (!metaOk && !result.results.length && result.errors.length) {
+        alert(te('translationFailed'));
+        return;
       }
-      setBlocks(result.blocks);
+
+      // Editing goes on while this runs: only add English, and only to parts
+      // whose Japanese is still what was translated.
+      const now = latestSourceRef.current;
+      const titleChanged = now.title !== title;
+      const excerptChanged = now.excerpt !== excerpt;
+      if (metaOk && !titleChanged) setTitleEn(result.titleEn);
+      if (metaOk && !excerptChanged) setExcerptEn(result.excerptEn ?? '');
+      setBlocks((cur) => mergeTranslations(cur, blocks, result.results));
       isDirtyRef.current = true;
       applyArticleLocaleView('english');
 
-      if (result.errors.length > 0) {
-        const detail = result.errors.map((e) => e.message).join('\n');
-        alert(`${t('translateArticlePartialError')}\n\n${detail}`);
-      }
+      const sentById = new Map(blocks.map((b) => [b.id, b]));
+      const failed = result.errors.map(({ blockId }) => {
+        const block = sentById.get(blockId);
+        return block ? blockSnippet(block) : snippet(title);
+      });
+      const translatedIds = new Set(result.results.map((r) => r.blockId));
+      const changed = now.blocks
+        .filter((b) => {
+          const sent = sentById.get(b.id);
+          return sent && translatedIds.has(b.id) && !hasSameSource(b, sent);
+        })
+        .map((b) => blockSnippet(b) || blockSnippet(sentById.get(b.id)!));
+      if (metaOk && excerptChanged)
+        changed.unshift(snippet(now.excerpt) || snippet(excerpt));
+      if (metaOk && titleChanged)
+        changed.unshift(snippet(now.title) || snippet(title));
+
+      const notices = [
+        [t('translateArticlePartialError'), failed] as const,
+        [t('translateArticleChanged'), changed] as const,
+      ]
+        .filter(([, parts]) => parts.length > 0)
+        .map(([message, parts]) => `${message}\n\n${listParts(parts)}`);
+      if (notices.length > 0) alert(notices.join('\n\n'));
     } catch (e) {
       console.error(e);
       alert(te('translationFailed'));
@@ -406,9 +459,15 @@ export default function PostEditor({
   // Leaving the tab or the page saves at once; closing with a save still
   // pending asks first.
   const runAutoSaveRef = useRef(runAutoSave);
-  useEffect(() => {
+  useLayoutEffect(() => {
     runAutoSaveRef.current = runAutoSave;
   }, [runAutoSave]);
+  // Showing a finished translation removes the focused paragraph, and its blur
+  // arrives before the render is done: saving right then would store the old
+  // content and mark the new one as saved.
+  const saveAfterBlur = useCallback(() => {
+    window.setTimeout(() => void runAutoSaveRef.current());
+  }, []);
   useEffect(() => {
     const onHide = () => {
       if (document.visibilityState === 'hidden') void runAutoSaveRef.current();
@@ -722,7 +781,7 @@ export default function PostEditor({
                   isDirtyRef.current = true;
                   setBlocks(next);
                 }}
-                onParagraphBlur={() => void runAutoSave()}
+                onParagraphBlur={saveAfterBlur}
               />
             </div>
           </div>

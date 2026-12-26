@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { translateBlockEnAction } from '@/actions/block-translation';
 import BlockLocaleTabs, { type LocaleEditTab } from './BlockLocaleTabs';
@@ -93,6 +93,12 @@ function CaseStudyCardFields({ value, onChange }: Props) {
   const te = useTranslations('admin.blockLocale');
   const [tab, setTab] = useState<LocaleEditTab>('original');
   const [generating, setGenerating] = useState(false);
+  // The import preview merges a patch into the value it last rendered, so a
+  // finished translation must go through the current handler.
+  const latestOnChange = useRef(onChange);
+  useLayoutEffect(() => {
+    latestOnChange.current = onChange;
+  }, [onChange]);
 
   const isOriginal = tab === 'original';
   const keyFor = (field: CardField) =>
@@ -109,7 +115,7 @@ function CaseStudyCardFields({ value, onChange }: Props) {
         items: fields.map((f) => value[f]!.trim()),
       });
       if (result.type !== 'list') return;
-      onChange(
+      latestOnChange.current(
         Object.fromEntries(
           fields.map((f, i) => [`${f}En`, result.itemsEn[i] ?? ''])
         )

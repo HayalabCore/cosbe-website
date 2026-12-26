@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   act,
@@ -9,7 +10,7 @@ import {
 import userEvent from '@testing-library/user-event';
 import { renderAdmin } from '@/test/render-admin';
 import { listItem } from '@/test/fixtures/articles';
-import type { Article } from '@/types';
+import type { Article, ContentBlock } from '@/types';
 import { AUTOSAVE_DELAY_MS, AUTOSAVE_INTERVAL_MS } from './PostEditor';
 
 const replace = vi.fn();
@@ -19,9 +20,43 @@ vi.mock('next/navigation', () => ({
   usePathname: () => '/admin/posts/new',
 }));
 
-vi.mock('next/dynamic', () => ({
-  default: () => () => null,
-}));
+/**
+ * Stands in for BlockEditor: one input per heading, enough to edit blocks.
+ * Switching the language view removes a focused paragraph, whose blur handler
+ * is the one from the render before; the layout effect does the same.
+ */
+function StubBlockEditor({
+  blocks,
+  onChange,
+  onParagraphBlur,
+  localeViewKey,
+}: {
+  blocks: ContentBlock[];
+  onChange: (blocks: ContentBlock[]) => void;
+  onParagraphBlur: () => void;
+  localeViewKey: number;
+}) {
+  const previous = useRef({ localeViewKey, onParagraphBlur });
+  useLayoutEffect(() => {
+    if (previous.current.localeViewKey !== localeViewKey)
+      previous.current.onParagraphBlur();
+    previous.current = { localeViewKey, onParagraphBlur };
+  });
+  return blocks.map((b) =>
+    b.type === 'heading' ? (
+      <input
+        key={b.id}
+        value={b.content}
+        onChange={(e) =>
+          onChange(
+            blocks.map((x) => (x === b ? { ...b, content: e.target.value } : x))
+          )
+        }
+      />
+    ) : null
+  );
+}
+vi.mock('next/dynamic', () => ({ default: () => StubBlockEditor }));
 
 vi.mock('next/image', () => ({
   default: (props: { alt?: string; src?: string }) => {
@@ -223,45 +258,188 @@ describe('PostEditor', () => {
     expect(translateArticleEnAction).not.toHaveBeenCalled();
   });
 
-  it('alerts partial translation errors', async () => {
+  const translatedArticle = () =>
+    article({
+      id: 'art-1',
+      title: '日本語タイトル',
+      titleEn: 'English title',
+      excerpt: '要約',
+      excerptEn: 'English excerpt',
+      blocks: [
+        {
+          id: 'h1',
+          type: 'heading',
+          level: 2,
+          content: '見出し',
+          contentEn: 'Old heading',
+        },
+        {
+          id: 'h2',
+          type: 'heading',
+          level: 2,
+          content: '別の見出し',
+          contentEn: 'Old second',
+        },
+      ],
+    });
+  const savedPayload = async (user: ReturnType<typeof userEvent.setup>) => {
+    await user.click(screen.getByRole('button', { name: 'Save draft' }));
+    await waitFor(() => expect(updateArticleAction).toHaveBeenCalled());
+    return updateArticleAction.mock.calls.at(-1)![1];
+  };
+  const alertText = () =>
+    String(vi.mocked(window.alert).mock.calls.at(-1)?.[0]);
+
+  it('names the parts that failed, without the raw error', async () => {
     const user = userEvent.setup();
     translateArticleEnAction.mockResolvedValue({
-      titleEn: 'EN',
-      excerptEn: '',
-      blocks: [],
-      errors: [{ blockId: 'p1', message: 'fail-block' }],
+      titleEn: 'New title',
+      excerptEn: 'New excerpt',
+      results: [
+        { blockId: 'h2', result: { type: 'heading', contentEn: 'New second' } },
+      ],
+      errors: [{ blockId: 'h1', message: '400 raw error' }],
     });
-    renderAdmin(
-      <PostEditor initialArticle={article({ id: 'art-1', title: 'T' })} />
-    );
+    renderAdmin(<PostEditor initialArticle={translatedArticle()} />);
     await user.click(translateButtons()[0]);
-    await waitFor(() =>
-      expect(String(vi.mocked(window.alert).mock.calls[0]?.[0])).toMatch(
-        /fail-block/
-      )
+    await waitFor(() => expect(window.alert).toHaveBeenCalled());
+    expect(alertText()).toContain('Some parts failed to translate');
+    expect(alertText()).toContain('見出し');
+    expect(alertText()).not.toContain('raw error');
+    const saved = await savedPayload(user);
+    expect(saved).toMatchObject({
+      titleEn: 'New title',
+      excerptEn: 'New excerpt',
+    });
+    expect(saved.blocks.map((b: { contentEn: string }) => b.contentEn)).toEqual(
+      ['Old heading', 'New second']
     );
   });
 
-  it('keeps the existing English title when its translation fails', async () => {
+  it('keeps the English title and excerpt when their translation fails', async () => {
     const user = userEvent.setup();
     translateArticleEnAction.mockResolvedValue({
       titleEn: '',
       excerptEn: undefined,
-      blocks: [],
+      results: [
+        { blockId: 'h1', result: { type: 'heading', contentEn: 'New' } },
+      ],
       errors: [{ blockId: '__meta__', message: 'fail-meta' }],
     });
-    renderAdmin(
-      <PostEditor
-        initialArticle={article({
-          id: 'art-1',
-          title: '日本語タイトル',
-          titleEn: 'English title',
-        })}
-      />
-    );
+    renderAdmin(<PostEditor initialArticle={translatedArticle()} />);
     await user.click(translateButtons()[0]);
     await waitFor(() => expect(window.alert).toHaveBeenCalled());
-    expect(screen.getByDisplayValue('English title')).toBeInTheDocument();
+    expect(alertText()).toContain('日本語タイトル');
+    expect(await savedPayload(user)).toMatchObject({
+      titleEn: 'English title',
+      excerptEn: 'English excerpt',
+    });
+  });
+
+  it('says the translation failed when no part succeeded', async () => {
+    const user = userEvent.setup();
+    translateArticleEnAction.mockResolvedValue({
+      titleEn: '',
+      results: [],
+      errors: ['__meta__', 'h1', 'h2'].map((blockId) => ({
+        blockId,
+        message: '400 raw error',
+      })),
+    });
+    renderAdmin(<PostEditor initialArticle={translatedArticle()} />);
+    await user.click(translateButtons()[0]);
+    await waitFor(() =>
+      expect(window.alert).toHaveBeenCalledWith(
+        'Translation failed. Please try again.'
+      )
+    );
+    expect(screen.getByDisplayValue('日本語タイトル')).toBeInTheDocument();
+  });
+
+  it('autosaves a translation that arrives with the cursor in a paragraph', async () => {
+    vi.useFakeTimers();
+    translateArticleEnAction.mockResolvedValue({
+      titleEn: 'New title',
+      excerptEn: 'New excerpt',
+      results: [
+        { blockId: 'h1', result: { type: 'heading', contentEn: 'New' } },
+      ],
+      errors: [],
+    });
+    renderAdmin(<PostEditor initialArticle={translatedArticle()} />);
+    // The translation arrives and renders first; then the clock moves on.
+    await act(async () => fireEvent.click(translateButtons()[0]));
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(AUTOSAVE_INTERVAL_MS + 50);
+    });
+    const saved = updateArticleAction.mock.calls.at(-1)?.[1];
+    expect(saved).toMatchObject({ titleEn: 'New title' });
+    expect(saved.blocks[0]).toMatchObject({ contentEn: 'New' });
+  });
+
+  it('autosaves an edited block', async () => {
+    vi.useFakeTimers();
+    renderAdmin(<PostEditor initialArticle={translatedArticle()} />);
+    fireEvent.change(screen.getByDisplayValue('見出し'), {
+      target: { value: '見出し改' },
+    });
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(AUTOSAVE_INTERVAL_MS + 50);
+    });
+    expect(updateArticleAction.mock.calls.at(-1)?.[1].blocks[0]).toMatchObject({
+      content: '見出し改',
+    });
+  });
+
+  it('names a title that was cleared during the translation', async () => {
+    const user = userEvent.setup();
+    let finish: (r: unknown) => void = () => {};
+    translateArticleEnAction.mockImplementation(
+      () => new Promise((resolve) => (finish = resolve))
+    );
+    renderAdmin(<PostEditor initialArticle={translatedArticle()} />);
+    await user.click(translateButtons()[0]);
+    await user.clear(screen.getByDisplayValue('日本語タイトル'));
+    await act(async () =>
+      finish({ titleEn: 'New', excerptEn: 'New', results: [], errors: [] })
+    );
+    expect(alertText()).toContain('・日本語タイトル');
+  });
+
+  it('keeps what was typed while the page was being translated', async () => {
+    const user = userEvent.setup();
+    let finish: (r: unknown) => void = () => {};
+    translateArticleEnAction.mockImplementation(
+      () => new Promise((resolve) => (finish = resolve))
+    );
+    renderAdmin(<PostEditor initialArticle={translatedArticle()} />);
+    await user.click(translateButtons()[0]);
+    await user.type(screen.getByDisplayValue('日本語タイトル'), '改');
+    await user.type(await screen.findByDisplayValue('見出し'), '改');
+    await act(async () =>
+      finish({
+        titleEn: 'New title',
+        excerptEn: 'New excerpt',
+        results: [
+          { blockId: 'h1', result: { type: 'heading', contentEn: 'New' } },
+          { blockId: 'h2', result: { type: 'heading', contentEn: 'New 2' } },
+        ],
+        errors: [],
+      })
+    );
+    expect(alertText()).toContain('edited during translation');
+    expect(alertText()).toContain('日本語タイトル改');
+    expect(alertText()).toContain('見出し改');
+    const saved = await savedPayload(user);
+    expect(saved).toMatchObject({
+      title: '日本語タイトル改',
+      titleEn: 'English title',
+      excerptEn: 'New excerpt',
+    });
+    expect(saved.blocks).toMatchObject([
+      { content: '見出し改', contentEn: 'Old heading' },
+      { content: '別の見出し', contentEn: 'New 2' },
+    ]);
   });
 
   it('shows a readable message when the translation request fails', async () => {
@@ -530,14 +708,7 @@ describe('PostEditor', () => {
     translateArticleEnAction.mockResolvedValue({
       titleEn: 'Hello EN',
       excerptEn: '',
-      blocks: [
-        {
-          id: 'p1',
-          type: 'paragraph',
-          content: '<p>Hi</p>',
-          contentEn: '<p>Hi EN</p>',
-        },
-      ],
+      results: [],
       errors: [],
     });
     renderAdmin(

@@ -1,11 +1,13 @@
 'use client';
 
-import { useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { translateBlockEnAction } from '@/actions/block-translation';
 import type { TableBlock } from '@/types';
 import BlockLocaleTabs from '@/components/admin/BlockLocaleTabs';
 import { useLocaleEditTab } from '@/hooks';
+import {
+  useGenerateEnglish,
+  type OnBlockTranslated,
+} from '@/hooks/use-generate-english';
 
 const INPUT_CLS =
   'w-full bg-transparent px-2.5 py-2 text-sm text-slate-800 placeholder:text-slate-300 focus:outline-none transition-colors';
@@ -28,12 +30,14 @@ function clampRows(rows: string[][], colCount: number): string[][] {
 export default function TableBlockEditor({
   block,
   onChange,
+  onTranslated,
   localeViewKey,
   localeViewTab = 'original',
   bulkTranslating = false,
 }: {
   block: TableBlock;
   onChange: (b: TableBlock) => void;
+  onTranslated: OnBlockTranslated;
   localeViewKey?: number;
   localeViewTab?: 'original' | 'english';
   bulkTranslating?: boolean;
@@ -41,7 +45,6 @@ export default function TableBlockEditor({
   const t = useTranslations('admin.table');
   const te = useTranslations('admin.blockLocale');
   const [tab, setTab] = useLocaleEditTab(localeViewKey, localeViewTab);
-  const [generating, setGenerating] = useState(false);
 
   const colCount = block.headers.length;
   const headersEn: string[] = (block.headersEn ?? []).concat(
@@ -118,35 +121,9 @@ export default function TableBlockEditor({
     });
   }
 
-  async function handleGenerate() {
-    setGenerating(true);
-    try {
-      const result = await translateBlockEnAction({
-        type: 'table',
-        title: block.title,
-        subtitle: block.subtitle,
-        headers: block.headers,
-        rows: block.rows,
-        caption: block.caption,
-      });
-      if (result.type === 'table') {
-        onChange({
-          ...block,
-          titleEn: result.titleEn,
-          subtitleEn: result.subtitleEn,
-          headersEn: result.headersEn,
-          rowsEn: result.rowsEn,
-          captionEn: result.captionEn,
-        });
-        setTab('english');
-      }
-    } catch (e) {
-      console.error(e);
-      alert(te('translationFailed'));
-    } finally {
-      setGenerating(false);
-    }
-  }
+  const { generating, generate } = useGenerateEnglish(block, onTranslated, () =>
+    setTab('english')
+  );
 
   const hasPrimary =
     block.headers.some((h) => h.trim()) ||
@@ -161,7 +138,7 @@ export default function TableBlockEditor({
       <BlockLocaleTabs
         tab={tab}
         onTabChange={setTab}
-        onGenerateEnglish={handleGenerate}
+        onGenerateEnglish={() => void generate()}
         generating={generating}
         bulkTranslating={bulkTranslating}
         generateDisabled={!hasPrimary}

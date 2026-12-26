@@ -12,8 +12,10 @@ import {
   translateToEnglish,
 } from './openai-translate';
 
-function reply(content: string) {
-  create.mockResolvedValue({ choices: [{ message: { content } }] });
+function reply(content: string | null, finish_reason = 'stop') {
+  create.mockResolvedValue({
+    choices: [{ finish_reason, message: { content } }],
+  });
 }
 
 describe('openai-translate', () => {
@@ -30,7 +32,8 @@ describe('openai-translate', () => {
       reply('Hello');
       await translateToEnglish('こんにちは');
       const params = create.mock.calls[0][0];
-      expect(params).toMatchObject({ model, max_completion_tokens: 4096 });
+      expect(params).toMatchObject({ model });
+      expect(params.max_completion_tokens).toBeGreaterThan(0);
       expect(params).not.toHaveProperty('max_tokens');
       expect(params).not.toHaveProperty('temperature');
     }
@@ -51,5 +54,52 @@ describe('openai-translate', () => {
     await expect(translateToEnglish('こんにちは')).rejects.toThrow(
       'Empty translation response'
     );
+  });
+
+  it('fails instead of returning a translation that was cut off', async () => {
+    reply('The first half of the', 'length');
+    await expect(translateToEnglish('長い文章')).rejects.toThrow(
+      'Incomplete translation response (length)'
+    );
+    reply('{"items":["One"]}', 'length');
+    await expect(translateStringsToEnglish(['一'])).rejects.toThrow(
+      'Incomplete translation response (length)'
+    );
+  });
+
+  it.each([
+    ['no content', null],
+    ['invalid JSON', 'One, Two, Three'],
+    ['JSON null', 'null'],
+    ['no items', '{}'],
+    ['items under another key', '{"translations":["One","Two","Three"]}'],
+    ['items that are not a list', '{"items":"One"}'],
+    ['two items merged into one', '{"items":["One and two","Three"]}'],
+    ['an extra item', '{"items":["One","Two","Three","Four"]}'],
+    ['a blank item', '{"items":["One"," ","Three"]}'],
+    ['a null item', '{"items":["One",null,"Three"]}'],
+  ])('fails when a list comes back with %s', async (_, content) => {
+    reply(content);
+    await expect(translateStringsToEnglish(['一', '二', '三'])).rejects.toThrow(
+      'Invalid translation response for list'
+    );
+  });
+
+  it('keeps blank source items blank and in place', async () => {
+    reply('{"items":["One","Three"]}');
+    await expect(
+      translateStringsToEnglish(['一', '', '三', ' '])
+    ).resolves.toEqual(['One', '', 'Three', '']);
+    expect(create.mock.calls[0][0].messages[1].content).toBe(
+      '{"items":["一","三"]}'
+    );
+  });
+
+  it('does not call OpenAI when every item is blank', async () => {
+    await expect(translateStringsToEnglish(['', ' '])).resolves.toEqual([
+      '',
+      '',
+    ]);
+    expect(create).not.toHaveBeenCalled();
   });
 });

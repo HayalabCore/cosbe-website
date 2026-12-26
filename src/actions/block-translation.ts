@@ -4,6 +4,7 @@ import {
   translateArticleMetaParts,
   translateBlockPayload,
   translateBlocksWithConcurrency,
+  type BlockTranslation,
   type BlockTranslationError,
   type TranslateBlockPayload,
   type TranslateBlockResult,
@@ -34,7 +35,7 @@ export async function translateArticleMetaEnAction(parts: {
 export type TranslateArticleEnResult = {
   titleEn: string;
   excerptEn?: string;
-  blocks: ContentBlock[];
+  results: BlockTranslation[];
   errors: BlockTranslationError[];
 };
 
@@ -59,19 +60,20 @@ export async function translateArticleEnAction(parts: {
       titleEn = meta.titleEn;
       excerptEn = meta.excerptEn;
     } catch (e) {
+      console.error('Translation failed for the title and excerpt', e);
       const message = e instanceof Error ? e.message : 'Translation failed';
       errors.push({ blockId: '__meta__', message });
     }
   }
 
-  const { blocks, errors: blockErrors } = await translateBlocksWithConcurrency(
+  const { results, errors: blockErrors } = await translateBlocksWithConcurrency(
     parts.blocks
   );
 
   return {
     titleEn,
     excerptEn,
-    blocks,
+    results,
     errors: [...errors, ...blockErrors],
   };
 }

@@ -7,16 +7,17 @@ import {
 import { stripHtmlForMetrics } from '@/lib/sanitize-article-html';
 import type { ContentBlock } from '@/types';
 import {
-  applyBlockTranslation,
   blockToTranslatePayload,
   hasTranslatablePrimaryContent,
   isTranslatableBlock,
+  type BlockTranslation,
   type BlockTranslationError,
   type TranslateBlockPayload,
   type TranslateBlockResult,
 } from '@/lib/block-translation-utils';
 
 export type {
+  BlockTranslation,
   BlockTranslationError,
   TranslateBlockPayload,
   TranslateBlockResult,
@@ -105,14 +106,14 @@ export async function translateBlocksWithConcurrency(
   blocks: ContentBlock[],
   concurrency = DEFAULT_CONCURRENCY
 ): Promise<{
-  blocks: ContentBlock[];
+  results: BlockTranslation[];
   errors: BlockTranslationError[];
 }> {
   const translatable = blocks.filter(
     (b) => isTranslatableBlock(b) && hasTranslatablePrimaryContent(b)
   );
 
-  const resultById = new Map<string, TranslateBlockResult>();
+  const results: BlockTranslation[] = [];
   const errors: BlockTranslationError[] = [];
 
   for (let i = 0; i < translatable.length; i += concurrency) {
@@ -132,8 +133,12 @@ export async function translateBlocksWithConcurrency(
       const outcome = settled[j];
       const block = batch[j];
       if (outcome.status === 'fulfilled') {
-        resultById.set(outcome.value.blockId, outcome.value.result);
+        results.push(outcome.value);
       } else {
+        console.error(
+          `Translation failed for ${block.type} block ${block.id}`,
+          outcome.reason
+        );
         const message =
           outcome.reason instanceof Error
             ? outcome.reason.message
@@ -143,13 +148,7 @@ export async function translateBlocksWithConcurrency(
     }
   }
 
-  const nextBlocks = blocks.map((block) => {
-    const result = resultById.get(block.id);
-    if (!result) return block;
-    return applyBlockTranslation(block, result);
-  });
-
-  return { blocks: nextBlocks, errors };
+  return { results, errors };
 }
 
 export async function translateArticleMetaParts(parts: {

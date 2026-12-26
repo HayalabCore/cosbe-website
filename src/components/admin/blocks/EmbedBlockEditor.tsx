@@ -1,11 +1,13 @@
 'use client';
 
-import { useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { translateBlockEnAction } from '@/actions/block-translation';
 import type { EmbedBlock } from '@/types';
 import BlockLocaleTabs from '@/components/admin/BlockLocaleTabs';
 import { useLocaleEditTab } from '@/hooks';
+import {
+  useGenerateEnglish,
+  type OnBlockTranslated,
+} from '@/hooks/use-generate-english';
 
 const EMBED_TYPES: {
   value: EmbedBlock['embedType'];
@@ -23,39 +25,24 @@ const INPUT_CLS =
 export default function EmbedBlockEditor({
   block,
   onChange,
+  onTranslated,
   localeViewKey,
   localeViewTab = 'original',
   bulkTranslating = false,
 }: {
   block: EmbedBlock;
   onChange: (b: EmbedBlock) => void;
+  onTranslated: OnBlockTranslated;
   localeViewKey?: number;
   localeViewTab?: 'original' | 'english';
   bulkTranslating?: boolean;
 }) {
   const t = useTranslations('admin.embed');
-  const te = useTranslations('admin.blockLocale');
   const [tab, setTab] = useLocaleEditTab(localeViewKey, localeViewTab);
-  const [generating, setGenerating] = useState(false);
 
-  async function handleGenerate() {
-    setGenerating(true);
-    try {
-      const result = await translateBlockEnAction({
-        type: 'embed',
-        title: block.title,
-      });
-      if (result.type === 'embed') {
-        onChange({ ...block, titleEn: result.titleEn });
-        setTab('english');
-      }
-    } catch (e) {
-      console.error(e);
-      alert(te('translationFailed'));
-    } finally {
-      setGenerating(false);
-    }
-  }
+  const { generating, generate } = useGenerateEnglish(block, onTranslated, () =>
+    setTab('english')
+  );
 
   return (
     <div className="space-y-2.5">
@@ -85,7 +72,7 @@ export default function EmbedBlockEditor({
       <BlockLocaleTabs
         tab={tab}
         onTabChange={setTab}
-        onGenerateEnglish={handleGenerate}
+        onGenerateEnglish={() => void generate()}
         generating={generating}
         bulkTranslating={bulkTranslating}
         generateDisabled={!block.title?.trim()}

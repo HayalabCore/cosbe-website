@@ -46,8 +46,9 @@ describe('block-translation actions', () => {
 
   it('collects meta errors as __meta__ without throwing', async () => {
     translateArticleMetaParts.mockRejectedValue(new Error('meta-fail'));
+    vi.spyOn(console, 'error').mockImplementation(() => {});
     translateBlocksWithConcurrency.mockResolvedValue({
-      blocks: [],
+      results: [],
       errors: [],
     });
     const result = await translateArticleEnAction({
@@ -57,6 +58,10 @@ describe('block-translation actions', () => {
     expect(result.errors).toEqual([
       { blockId: '__meta__', message: 'meta-fail' },
     ]);
+    expect(console.error).toHaveBeenCalledWith(
+      expect.any(String),
+      expect.objectContaining({ message: 'meta-fail' })
+    );
   });
 
   it('translation actions are Forbidden without articles.edit', async () => {

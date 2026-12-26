@@ -21,6 +21,7 @@ type Props = {
 
 export function TranslationRow({ row }: Props) {
   const t = useTranslations('admin.translationsEditor');
+  const te = useTranslations('admin.blockLocale');
 
   const [ja, setJa] = useState(row.ja);
   const [en, setEn] = useState(row.en);
@@ -100,8 +101,11 @@ export function TranslationRow({ row }: Props) {
         setEn(res.en);
         enAutosave.markSaved(res.en);
       } else {
-        alert(res.error);
+        alert(te('translationFailed'));
       }
+    } catch (e) {
+      console.error(e);
+      alert(te('translationFailed'));
     } finally {
       setTranslateBusy(false);
     }
