@@ -89,6 +89,25 @@ describe('translateSection', () => {
   });
 });
 
+describe('the CEO’s name', () => {
+  it('is in the instructions for sections, titles and excerpts', async () => {
+    const sectionModel = jsonModel([
+      {
+        heading: 'x',
+        blocks: [
+          { type: 'paragraph', text: 'a' },
+          { type: 'list', items: ['b'] },
+        ],
+      },
+    ]);
+    const metaModel = jsonModel([{ titleEn: 'T', excerptEn: 'E' }]);
+    await translateSection(section, { model: sectionModel });
+    await translateMeta({ title: '題', excerpt: '' }, { model: metaModel });
+    expect(promptOf(sectionModel)).toContain('Founder & CEO Kenjiro Momi');
+    expect(promptOf(metaModel)).toContain('Founder & CEO Kenjiro Momi');
+  });
+});
+
 describe('translateMeta and finishArticle', () => {
   it('translates title and excerpt', async () => {
     const out = await translateMeta(

@@ -12,7 +12,7 @@ import {
 import { canTranslate } from '../pieces/stages';
 import { translateMeta, translateSection } from '../pieces/translate';
 import { loadPiece } from './piece-context';
-import { VERSION as TRANSLATE_VERSION } from '@/ai/prompts/translate.v1';
+import { VERSION as TRANSLATE_VERSION } from '@/ai/prompts/translate.v2';
 
 export const translateExecutor: RunExecutor = async ({
   run,

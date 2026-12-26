@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { generateStructured, type AiCallOptions } from '@/ai/generate';
-import { instructions } from '@/ai/prompts/translate.v1';
+import { NAME_INSTRUCTIONS } from '@/ai/prompts/names';
+import { instructions } from '@/ai/prompts/translate.v2';
 import { NonRetryableRunError } from '../runs/run-types';
 import {
   enSectionSchema,
@@ -115,8 +116,7 @@ export function translateMeta(
     {
       schema: metaSchema,
       schemaName: 'meta_translation',
-      instructions:
-        'Translate the Japanese article title and excerpt into natural English. Add nothing.',
+      instructions: `Translate the Japanese article title and excerpt into natural English. Add nothing.\n${NAME_INSTRUCTIONS}`,
       prompt: JSON.stringify(input),
     },
     options

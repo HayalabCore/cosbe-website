@@ -49,6 +49,19 @@ describe('openai-translate', () => {
     }
   );
 
+  it('tells the model how to write the CEO’s name', async () => {
+    reply('Kenjiro Momi');
+    await translateToEnglish('茂見憲治郎');
+    reply('{"items":["Kenjiro Momi"]}');
+    await translateStringsToEnglish(['茂見憲治郎']);
+    for (const [params] of create.mock.calls) {
+      expect(params.messages[0].content).toContain(
+        'Founder & CEO Kenjiro Momi'
+      );
+    }
+    expect(create).toHaveBeenCalledTimes(2);
+  });
+
   it('fails instead of returning an empty translation', async () => {
     reply('');
     await expect(translateToEnglish('こんにちは')).rejects.toThrow(

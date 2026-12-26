@@ -1,6 +1,7 @@
 import 'server-only';
 
 import OpenAI from 'openai';
+import { NAME_INSTRUCTIONS } from '@/ai/prompts/names';
 
 const MAX_CHARS = 12_000;
 /**
@@ -70,8 +71,7 @@ export async function translateToEnglish(text: string): Promise<string> {
     messages: [
       {
         role: 'system',
-        content:
-          'You are a professional translator. Translate the user message into clear, natural English. Output only the translation, with no quotes, labels, or explanation.',
+        content: `You are a professional translator. Translate the user message into clear, natural English. Output only the translation, with no quotes, labels, or explanation.\n${NAME_INSTRUCTIONS}`,
       },
       { role: 'user', content: t },
     ],
@@ -110,8 +110,7 @@ export async function translateStringsToEnglish(
     messages: [
       {
         role: 'system',
-        content:
-          'Translate each string in the "items" array to English. Return JSON only: {"items": string[]} with exactly the same array length as the input.',
+        content: `Translate each string in the "items" array to English. Return JSON only: {"items": string[]} with exactly the same array length as the input.\n${NAME_INSTRUCTIONS}`,
       },
       { role: 'user', content: payload },
     ],
